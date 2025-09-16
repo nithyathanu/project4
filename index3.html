@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CSS Card Hover Effects</title>
+  <style>
+    :root{
+      --bg: #0c3e8f;
+      --card-bg: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      --accent: #7c5cff;
+      --glass: rgba(165, 79, 79, 0.04);
+      --radius: 16px;
+      --shadow: 0 6px 18px rgba(94, 115, 206, 0.6);
+      --ease: cubic-bezier(.2,.9,.3,1);
+    }
+
+    /* Reset & page layout */
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient(1200px 600px at 10% 20%, rgba(124,92,255,0.12), transparent),
+                  radial-gradient(900px 500px at 90% 80%, rgba(0,200,255,0.04), transparent),
+                  var(--bg);
+      color:#d6e0ec;
+      -webkit-font-smoothing:antialiased;
+      padding:48px 24px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      gap:24px;
+    }
+
+    .container{
+      width:min(1200px, 100%);
+    }
+
+    h1{
+      font-size:20px;
+      margin:0 0 18px 0;
+      letter-spacing:0.4px;
+      color:#f4f7ff;
+    }
+
+    p.lead{
+      margin:0 0 28px 0;
+      color:rgba(230,238,248,0.75);
+    }
+
+    /* Grid of cards */
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+      gap:22px;
+      align-items:start;
+    }
+
+    /* Card base */
+    .card{
+      position:relative;
+      background:var(--card-bg);
+      border-radius:var(--radius);
+      overflow:hidden;
+      padding:0;
+      min-height:380px;
+      transform-style:preserve-3d;
+      transition:transform 420ms var(--ease), box-shadow 420ms var(--ease);
+      box-shadow:var(--shadow);
+      border:1px solid rgba(255,255,255,0.03);
+      cursor:pointer;
+    }
+
+    /* Image area */
+    .card .media{
+      position:relative;
+      height:48%;
+      min-height:170px;
+      overflow:hidden;
+    }
+    .card img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+      transform-origin:center;
+      transition:transform 600ms var(--ease);
+      will-change:transform;
+    }
+
+    /* Content */
+    .card .content{
+      padding:18px 18px 22px 18px;
+    }
+    .title{
+      margin:0 0 8px 0;
+      font-weight:600;
+      font-size:18px;
+      letter-spacing:0.2px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .subtitle{
+      margin:0 0 14px 0;
+      font-size:13px;
+      color:rgba(230,238,248,0.8);
+    }
+    .desc{
+      margin:0 0 14px 0;
+      font-size:13px;
+      color:rgba(230,238,248,0.72);
+      line-height:1.45;
+    }
+
+    .meta{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .badge{
+      background:linear-gradient(90deg,var(--accent), #4dd0e1);
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      box-shadow: 0 6px 18px rgba(57, 45, 105, 0.12);
+    }
+
+    /* Pseudo-element decorations */
+    .card::before,
+    .card::after{
+      content:'';
+      position:absolute;
+      pointer-events:none;
+      transition:transform 560ms var(--ease), opacity 300ms var(--ease);
+    }
+
+    /* soft highlight stripe */
+    .card::before{
+      height:220px;
+      width:140px;
+      right:-40px;
+      top:-40px;
+      background:linear-gradient(135deg, rgba(209, 112, 112, 0.06), rgba(124,92,255,0.08));
+      transform:rotate(15deg) translateY(0) translateX(0);
+      opacity:0.9;
+      filter:blur(18px);
+    }
+
+    /* thin outline that grows on hover */
+    .card::after{
+      inset:12px;
+      border-radius:calc(var(--radius) - 12px);
+      border:1px solid rgba(124,92,255,0.06);
+      box-shadow: 0 0 0 0 rgba(124,92,255,0.04);
+      transform:scale(0.98);
+      opacity:0.9;
+    }
+
+    /* Hover / Focus effects */
+    .card:focus,
+    .card:hover{
+      transform:translateY(-10px) rotateX(6deg) scale(1.02);
+      box-shadow: 0 18px 50px rgba(2,6,23,0.75), 0 6px 30px rgba(124,92,255,0.08);
+      outline:none;
+    }
+    .card:focus::after,
+    .card:hover::after{
+      transform:scale(1.04);
+      box-shadow: 0 18px 40px rgba(124,92,255,0.06);
+    }
+    .card:hover::before{
+      transform:rotate(8deg) translateY(-8px) translateX(-8px) scale(1.05);
+      opacity:1;
+    }
+    .card:hover img{
+      transform:scale(1.12) rotate(-1.8deg);
+    }
+
+    /* Subtle tilt based on pointer position (desktop-only nicety) */
+    @media (pointer: fine){
+      .card{
+        perspective:1200px;
+      }
+      .card[data-pointer-x] img{
+        transition:transform 240ms var(--ease);
+      }
+    }
+
+    /* small screens adjustments */
+    @media (max-width:520px){
+      body{padding:20px}
+      .card{min-height:300px}
+    }
+
+    /* Accessible reduced motion */
+    @media (prefers-reduced-motion: reduce){
+      .card, .card img, .card::before, .card::after{transition:none}
+    }
+
+    /* Small decorative footer */
+    .card .footer{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:12px 18px 18px 18px;
+      border-top:1px solid rgba(255,255,255,0.02);
+      margin-top:6px;
+      font-size:13px;
+      color:rgba(230,238,248,0.75);
+    }
+
+    .cta{
+      background:transparent;
+      border:1px solid rgba(224, 50, 50, 0.06);
+      padding:8px 12px;
+      border-radius:10px;
+      font-size:13px;
+      cursor:pointer;
+      transition:transform 220ms var(--ease), background 220ms var(--ease), color 220ms var(--ease);
+    }
+    .cta:active{transform:scale(0.98)}
+    .card:hover .cta{
+      background:linear-gradient(90deg,var(--accent), #4dd0e1);
+      color:#0a2f72;
+      border-color:transparent;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Interactive CSS Cards — Hover to explore</h1>
+    <p class="lead">Three clean cards with image, title and micro-interactions using transforms, transitions and pseudo-elements. Works on keyboard focus too.</p>
+
+    <div class="grid" role="list">
+
+      <article class="card" tabindex="0" role="listitem" aria-label="Mountain getaway card">
+        <div class="media">
+          <img src="https://picsum.photos/id/1018/1200/800" alt="A misty mountain behind pine trees">
+        </div>
+        <div class="content">
+          <h2 class="title">Misty Mountain Getaway</h2>
+          <p class="subtitle">Nature • 3 days</p>
+          <p class="desc">Wake before dawn and watch sunlight split across the ridgeline. This package includes guided hikes, campfire stories and sunrise photography tips.</p>
+          <div class="meta">
+            <span class="badge">Popular</span>
+            <button class="cta" aria-label="Learn more about mountain getaway">Learn more</button>
+          </div>
+        </div>
+        <div class="footer">Jun 2025 • 2.3k saved</div>
+      </article>
+
+      <article class="card" tabindex="0" role="listitem" aria-label="Modern architecture card">
+        <div class="media">
+          <img src="https://picsum.photos/id/1005/1200/800" alt="Modern building with glass facade">
+        </div>
+        <div class="content">
+          <h2 class="title">Architectural Tour</h2>
+          <p class="subtitle">Design • 1 day</p>
+          <p class="desc">Guided walking tour through modern landmarks. Learn about forms, materials and the stories that shaped the skyline.</p>
+          <div class="meta">
+            <span class="badge">New</span>
+            <button class="cta" aria-label="Learn more about architecture tour">Book now</button>
+          </div>
+        </div>
+        <div class="footer">Aug 2025 • 540 spots</div>
+      </article>
+
+      <article class="card" tabindex="0" role="listitem" aria-label="Culinary experience card">
+        <div class="media">
+          <img src="https://picsum.photos/id/1025/1200/800" alt="A top-down shot of a plated gourmet meal">
+        </div>
+        <div class="content">
+          <h2 class="title">Culinary Experience</h2>
+          <p class="subtitle">Food • 5 courses</p>
+          <p class="desc">An intimate tasting menu with seasonal ingredients, behind-the-scenes with the chef and wine pairing suggestions to match every bite.</p>
+          <div class="meta">
+            <span class="badge">Chef's pick</span>
+            <button class="cta" aria-label="Reserve culinary experience">Reserve</button>
+          </div>
+        </div>
+        <div class="footer">Sep 2025 • 120 seats</div>
+      </article>
+
+    </div>
+  </div>
+
+  <script>
+    // Pointer-based tilt (optional enhancement). Keeps things lightweight and only runs on pointer fine devices.
+    if (window.matchMedia('(pointer: fine)').matches) {
+      document.querySelectorAll('.card').forEach(card => {
+        card.addEventListener('pointermove', e => {
+          const rect = card.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5; // -0.5 .. 0.5
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          const rx = (y * 10).toFixed(2);
+          const ry = (x * -10).toFixed(2);
+          card.style.transform = `translateY(-10px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.02)`;
+          card.dataset.pointerX = x; // used by CSS to tweak image smoothing
+        });
+        card.addEventListener('pointerleave', () => {
+          card.style.transform = '';
+          delete card.dataset.pointerX;
+        });
+        card.addEventListener('focus', () => card.style.transform = 'translateY(-10px) rotateX(6deg) scale(1.02)');
+        card.addEventListener('blur', () => card.style.transform = '');
+      });
+    }
+  </script>
+</body>
+</html>
